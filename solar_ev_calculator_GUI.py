@@ -44,3 +44,26 @@ INPUTS = [
     ("system_life", "System lifetime (years)", 25, 1, 60, False),
 ]
 
+def run_calculations(v):
+    # same steps as main() from non_GUI
+    r = {}
+    r["ev_energy"] = calculate_ev_energy(v["annual_miles"], v["ev_efficiency"])
+    r["wall_energy"] = calculate_wall_energy(r["ev_energy"], v["charging_efficiency"] / 100)
+    r["grid_cost"] = calculate_grid_cost(r["wall_energy"], v["electricity_rate"])
+    r["solar_size"] = calculate_solar_size(r["wall_energy"], v["solar_yield"])
+    r["panels"] = calculate_number_of_panels(r["solar_size"], v["panel_wattage"])
+    r["installed_capacity"] = calculate_installed_capacity(r["panels"], v["panel_wattage"])
+    r["annual_production"] = calculate_annual_production(r["installed_capacity"], v["solar_yield"])
+    r["panel_area"], r["roof_area"] = calculate_surface_area(
+        r["panels"], v["panel_area"], 1 + v["spacing"] / 100
+    )
+    r["solar_cost"] = calculate_solar_cost(r["installed_capacity"], v["cost_per_watt"])
+    r["net_cost"] = calculate_net_cost(r["solar_cost"], v["incentive"] / 100)
+    r["annual_savings"] = calculate_annual_savings(
+        r["wall_energy"], r["annual_production"], v["electricity_rate"]
+    )
+    r["payback"] = calculate_payback(r["net_cost"], r["annual_savings"])
+    r["lifetime_savings"] = calculate_lifetime_savings(
+        r["net_cost"], r["annual_savings"], v["system_life"]
+    )
+    return r
