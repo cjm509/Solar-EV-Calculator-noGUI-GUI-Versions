@@ -125,7 +125,7 @@ class SolarEVApp(tk.Tk):
             row=len(INPUTS), column=0, columnspan=2, sticky="ew", pady=(10, 0))
 
         # right side: plain text readout
-        self.output = tk.Text(self, width=62, height=30, font=("Courier", 11),
+        self.output = tk.Text(self, width=62, height=30, font=("Consolas", 11),
                               padx=10, pady=10)
         self.output.grid(row=0, column=1, sticky="nsew", padx=(0, 12), pady=12)
 
@@ -155,3 +155,21 @@ class SolarEVApp(tk.Tk):
                 values[key] = value
 
         return values, errors
+
+    def calculate(self):
+        values, errors = self.read_inputs()
+
+        if errors:
+            text = "Please fix these inputs:\n\n" + "\n".join(errors)
+        else:
+            text = format_report(values, run_calculations(values))
+
+        self.output.configure(state="normal")
+        self.output.delete("1.0", "end")
+        self.output.insert("1.0", text)
+        self.output.configure(state="disabled")
+
+
+if __name__ == "__main__":
+    app = SolarEVApp()
+    app.mainloop()
