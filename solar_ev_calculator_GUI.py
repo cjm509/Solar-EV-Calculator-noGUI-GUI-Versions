@@ -67,3 +67,39 @@ def run_calculations(v):
         r["net_cost"], r["annual_savings"], v["system_life"]
     )
     return r
+
+def format_report(v, r):
+   
+    life = v["system_life"] #readout
+    lines = [
+        "EV ENERGY REQUIREMENTS",
+        f"  Energy used by EV:            {r['ev_energy']:,.0f} kWh/yr",
+        f"  Electricity from house:       {r['wall_energy']:,.0f} kWh/yr",
+        "",
+        "GRID CHARGING",
+        f"  Annual grid charging cost:    ${r['grid_cost']:,.2f}",
+        "",
+        "SOLAR SYSTEM",
+        f"  Required capacity:            {r['solar_size']:.2f} kW",
+        f"  Panels needed:                {r['panels']}",
+        f"  Installed capacity:           {r['installed_capacity']:.2f} kW",
+        f"  Annual production:            {r['annual_production']:,.0f} kWh/yr",
+        "",
+        "SURFACE AREA",
+        f"  Panel area:                   {r['panel_area']:,.1f} sq ft "
+        f"({r['panel_area'] / SQ_FT_PER_SQ_M:,.1f} m²)",
+        f"  Roof area (with spacing):     {r['roof_area']:,.1f} sq ft "
+        f"({r['roof_area'] / SQ_FT_PER_SQ_M:,.1f} m²)",
+        "",
+        "SOLAR COST",
+        f"  Installation cost:            ${r['solar_cost']:,.2f}",
+        f"  Net cost after incentives:    ${r['net_cost']:,.2f}",
+        "",
+        "FINANCIAL RESULTS",
+        f"  Annual savings:               ${r['annual_savings']:,.2f}",
+        f"  Simple payback period:        {r['payback']:.1f} years",
+        f"  {f'Net savings over {life:.0f} years:':<30}${r['lifetime_savings']:,.2f}",
+    ]
+    if r["payback"] > life:
+        lines.append("  Note: the system does not pay for itself within its lifetime.")
+    return "\n".join(lines)
