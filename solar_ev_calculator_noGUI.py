@@ -129,6 +129,10 @@ def get_input(prompt, default, min_value=0.0, max_value=None, allow_zero=False):
             print("  Please enter a number.")
             continue
 
+        if not math.isfinite(value):
+            print("Please enter a finite number:")
+            continue
+
         if value < min_value or (value == 0 and not allow_zero):
             print(f"  Value must be greater than {min_value}.")
             continue

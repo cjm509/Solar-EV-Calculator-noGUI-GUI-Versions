@@ -10,6 +10,7 @@
 
 import tkinter as tk
 from tkinter import ttk
+import math
 
 #import from non-GUI
 from solar_ev_calculator_noGUI import (
@@ -103,3 +104,54 @@ def format_report(v, r):
     if r["payback"] > life:
         lines.append("  Note: the system does not pay for itself within its lifetime.")
     return "\n".join(lines)
+
+class SolarEVApp(tk.Tk):
+    def __init__(self):
+
+        super().__init__()
+        self.title("Solar EV Charging Calculator") # left side: one labeled box per input
+        self.entries = {}
+        form = ttk.Frame(self, padding=12) 
+        form.grid(row=0, column=0, sticky="n")
+
+        for row, (key, label, default, lo, hi, allow_zero) in enumerate(INPUTS):
+            ttk.Label(form, text=label).grid(row=row, column=0, sticky="w", pady=2)
+            entry = ttk.Entry(form, width=10, justify="right")
+            entry.insert(0, str(default))
+            entry.grid(row=row, column=1, padx=(8, 0), pady=2)
+            self.entries[key] = entry
+
+        ttk.Button(form, text="Calculate", command=self.calculate).grid(
+            row=len(INPUTS), column=0, columnspan=2, sticky="ew", pady=(10, 0))
+
+        # right side: plain text readout
+        self.output = tk.Text(self, width=62, height=30, font=("Courier", 11),
+                              padx=10, pady=10)
+        self.output.grid(row=0, column=1, sticky="nsew", padx=(0, 12), pady=12)
+
+        self.bind("<Return>", lambda event: self.calculate())
+        self.calculate()
+
+    def read_inputs(self):
+        # same checks as get_input in the no GUI version
+        values, errors = {}, []
+
+        for key, label, default, lo, hi, allow_zero in INPUTS:
+            text = self.entries[key].get().strip()
+            try:
+                value = float(text)
+            except ValueError:
+                errors.append(f"{label}: enter a number.")
+                continue
+            if not math.isfinite(value):
+                errors.append(f"{label}: enter a finite number.")
+                continue
+
+            if value < lo or (value == 0 and not allow_zero):
+                errors.append(f"{label}: must be greater than {lo}.")
+            elif hi is not None and value > hi:
+                errors.append(f"{label}: must be at most {hi}.")
+            else:
+                values[key] = value
+
+        return values, errors
